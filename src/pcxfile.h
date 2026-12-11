@@ -23,18 +23,17 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "colourmap.h"
 #include "typesize.h"
 #include "file.h"
 
 /** Definition of a common pixel in GRFCodec's realm. */
 struct CommonPixel {
-	uint8_t r; ///< Red-channel
-	uint8_t g; ///< Green-channel
-	uint8_t b; ///< Blue-channel
-	uint8_t a; ///< Alpha-channel
-	uint8_t m; ///< Remap-channel
-
-	explicit CommonPixel(uint8_t r = 0, uint8_t g = 0, uint8_t b = 0, uint8_t a = 0, uint8_t m = 0) : r(r), g(g), b(b), a(a), m(m) {}
+	uint8_t r = 0; ///< Red-channel
+	uint8_t g = 0; ///< Green-channel
+	uint8_t b = 0; ///< Blue-channel
+	uint8_t a = 0; ///< Alpha-channel
+	uint8_t m = 0; ///< Remap-channel
 
 	bool IsTransparent(bool rgba) const
 	{
@@ -63,15 +62,6 @@ struct CommonPixel {
 		}
 		if (has_mask) this->m = *buffer++;
 		return buffer;
-	}
-
-	void MakeTransparent()
-	{
-		this->r = 0;
-		this->g = 0;
-		this->b = 0;
-		this->a = 0;
-		this->m = 0;
 	}
 };
 
@@ -122,16 +112,14 @@ private:
 public:
 	void streamgetpixel(CommonPixel *buffer, unsigned long datasize);
 
-	void installreadmap(int *map);
-	void installwritemap(int *map);
+	void installreadmap(const ColourMap &map);
+	void installwritemap(const ColourMap &map);
 
 	void putpixel(int x, int y, CommonPixel colour);
-	//uint8_t getpixel(int x, int y);
 	int  subimagex()
 		{ return subx + dx; }
 	int  subimagey()
 		{ return totaly + dy; }
-	void endsubimage();
 
 	const char *getdirectory() { return mfile->getdirectory(); };
 
@@ -164,28 +152,9 @@ public:
 	int bandlines;
 	int codecing;
 	bool paletted;
-	class colourmap{
-	public:
-		colourmap():map(new int[256]),deletemap(true){
-			for(int i=0;i<256;i++)
-				map[i]=i;
-		}
-		~colourmap(){
-			if(deletemap) delete[] map;
-		}
-		const colourmap&operator=(int*p){
-			if(deletemap) delete map;
-			deletemap=false;
-			map=p;
-			return*this;
-		}
-		int operator[](int x){return map[x];}
-	private:
-		int*map;
-		bool deletemap;
-		void operator=(const colourmap&);// Not assignable
-		colourmap(const colourmap&);// not copyable
-	} getcolourmap, putcolourmap;
+
+	const ColourMap *getcolourmap = &default_colourmap; ///< Colour map used when reading.
+	const ColourMap *putcolourmap = &default_colourmap; ///< Colour map used when writing.
 
 	CommonPixel **band;
 
@@ -193,7 +162,6 @@ public:
 
 	std::unique_ptr<multifile> mfile;
 
-	uint8_t last;
 	uint8_t run;
 };
 

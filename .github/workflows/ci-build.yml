@@ -79,7 +79,7 @@ jobs:
 
     - name: Setup vcpkg
       id: vcpkg
-      uses: OpenTTD/actions/setup-vcpkg@v7
+      uses: OpenTTD/actions/setup-vcpkg@v8
 
     - name: Prepare vcpkg
       run: |
@@ -125,7 +125,7 @@ jobs:
 
     - name: Setup vcpkg
       id: vcpkg
-      uses: OpenTTD/actions/setup-vcpkg@v7
+      uses: OpenTTD/actions/setup-vcpkg@v8
 
     - name: Prepare vcpkg
       shell: bash
@@ -159,3 +159,18 @@ jobs:
         echo "::group::Build"
         cmake --build .
         echo "::endgroup::"
+
+  check_annotations:
+    name: Check Annotations
+    needs:
+    - linux
+    - macos
+    - windows
+
+    if: always() && github.event_name == 'pull_request'
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check annotations
+      uses: glx22/actions/annotation-check@annotations2

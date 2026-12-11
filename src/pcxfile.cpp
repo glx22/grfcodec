@@ -207,11 +207,6 @@ void pcxfile::streamputpixel(CommonPixel colour)
 	int x = subofsx(cx, 1);
 	int y = subofsy(cy, 1);
 
-	if (putcolourmap[colour.m] == -1) {
-		printf("%s: Agh! Putting colour %d but it has no map!\n", this->filename(), colour.m);
-		exit(2);
-	}
-
 	band[y][x] = colour; // Colour mapping moved to pcxwrite::spritedone
 	cx++;
 }
@@ -253,39 +248,13 @@ void pcxfile::streamgetpixel(CommonPixel *buffer, unsigned long datasize)
 	}
 	if (!maybeGlyph)
 		for(i=0; i<datasize; i++)
-			buffer[i].m = getcolourmap[buffer[i].m];
+			buffer[i].m = (*getcolourmap)[buffer[i].m];
 }
 
 void pcxfile::putpixel(int x, int y, CommonPixel colour)
 {
-	if (putcolourmap[colour.m] == -1) {
-		printf("%s: Agh! Putting colour %d but it has no map!\n", this->filename(), colour.m);
-		exit(2);
-	}
-
-	colour.m = putcolourmap[colour.m];
+	colour.m = (*putcolourmap)[colour.m];
 	band[subofsy(y, 1)][subofsx(x, 1)] = colour;
-}
-
-/*uint8_t pcxfile::getpixel(int x, int y)
-{
-	int sx = subofsx(x, 0);
-	int sy = subofsy(y, 0);
-	int colour;
-	if (sx < 0 || sy < 0)
-		colour = 255;
-	else
-		colour = band[sy][sx];
-	if (getcolourmap[colour] == -1) {
-		printf("Agh! Getting colour %d but it has no map!\n", colour);
-		exit(2);
-	}
-
-	return getcolourmap[colour];
-}*/
-
-void pcxfile::endsubimage()
-{
 }
 
 void pcxfile::newband()
@@ -429,9 +398,6 @@ void pcxfile::decodebytes(CommonPixel buffer[], int num)
 
 void pcxfile::endencoding()
 {
-	//  if (codecing == 1)
-	//	encodebytes(last - 1);
-	//  run = 0;
 	codecing = 0;
 }
 
@@ -463,14 +429,14 @@ int pcxfile::subofsy(int y, int checkbound)
 	return ofsy;
 }
 
-void pcxfile::installreadmap(int *map)
+void pcxfile::installreadmap(const ColourMap &map)
 {
-	getcolourmap = map;
+	getcolourmap = &map;
 }
 
-void pcxfile::installwritemap(int *map)
+void pcxfile::installwritemap(const ColourMap &map)
 {
-	putcolourmap = map;
+	putcolourmap = &map;
 }
 
 void pcxfile::be_swapheader(pcxheader& header)

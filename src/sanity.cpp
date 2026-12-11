@@ -19,25 +19,25 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include<iostream>
-#include<string>
-#include<cassert>
-#include<cstdarg>
-#include<errno.h>
-#include<cstdlib>
-#include<set>
-#include<map>
+#include <iostream>
+#include <string>
+#include <cassert>
+#include <cstdarg>
+#include <errno.h>
+#include <cstdlib>
+#include <set>
+#include <map>
 
-#include"nforenum.h"
-#include"globals.h"
-#include"inlines.h"
-#include"command.h"
-#include"messages.h"
-#include"sanity.h"
-#include"sanity_defines.h"
-#include"data.h"
-#include"strings.h"
-#include"pseudo.h"
+#include "nforenum.h"
+#include "globals.h"
+#include "inlines.h"
+#include "command.h"
+#include "messages.h"
+#include "sanity.h"
+#include "sanity_defines.h"
+#include "data.h"
+#include "strings.h"
+#include "pseudo.h"
 
 bool _base_grf = false;
 
@@ -55,7 +55,7 @@ private:
 
 features::features(){
 	FILE*pFile=myfopen(feat);
-	data.resize(GetCheckByte(feat));
+	data.resize(GetCheckByte(feat) + 1); // +1 as data file contains the maximum feature, not the number of features.
 	for (featdat &f : data) f.validbits = (uchar)GetCheckByte(feat);
 	for (featdat &f : data) f.act2type = (uchar)GetCheckByte(feat);
 	fclose(pFile);
@@ -76,7 +76,7 @@ uchar Get2Type(uint feat){
 	return features::Instance().data[feat].act2type;
 }
 
-uint MaxFeature() { return static_cast<uint>(features::Instance().data.size()); }
+uint MaxFeature() { return static_cast<uint>(features::Instance().data.size() - 1); }
 
 #define MAX_TTD_SPRITE 4894
 
